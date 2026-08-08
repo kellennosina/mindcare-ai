@@ -1,0 +1,38 @@
+# Environments
+venv/
+training_venv/
+.venv/
+env/
+
+# Secrets — never commit the real one, only .env.example
+.env
+.env.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Trained model weights (large binaries — see README for training instructions)
+backend/models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# Local database (contains chat history / user data)
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.bak

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - MindCare AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="chat-layout">
+        <!-- Sidebar -->
+        <aside class="side-pane">
+            <div class="side-pane-header">
+                <div class="logo-small">
+                    <i class="fas fa-brain"></i>
+                    <span>MindCare</span>
+                </div>
+                <button class="new-chat-btn" title="New Chat">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <div class="chat-sessions">
+                <div class="session-label">Recent Chats</div>
+                <div id="sessionsList">
+                    <div class="chat-session-item active" data-session="current">
+                        <i class="fas fa-message"></i>
+                        <span>Current Session</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="side-pane-footer">
+                <button class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-section">
+            <header class="chat-header">
+                <div class="header-content">
+                    <div class="header-info">
+                        <h1>
+                            <i class="fas fa-heart-pulse"></i>
+                            Psychological First Aid Support
+                        </h1>
+                        <p>Emotion-aware AI companion for your wellness journey</p>
+                    </div>
+                </div>
+                <div class="header-tabs">
+                    <button class="tab-btn active" data-tab="chat">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </button>
+                    <button class="tab-btn" data-tab="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </button>
+                </div>
+                <div class="header-actions">
+                    <button id="assessmentBtn" class="btn-icon" title="Assessment">
+                        <i class="fas fa-clipboard-check"></i>
+                    </button>
+                    <button id="resourcesBtn" class="btn-icon" title="Resources">
+                        <i class="fas fa-book-medical"></i>
+                    </button>
+                    <button id="resetBtn" class="btn-icon" title="Reset Chat">
+                        <i class="fas fa-rotate"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Chat Tab Content -->
+            <div class="tab-content active" id="chatTab">
+            <div class="chat-container">
+                <div id="chatMessages" class="chat-messages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <h2>Welcome to MindCare AI</h2>
+                        <p>I'm here to provide psychological first aid and emotional support.</p>
+                        <p>Share what's on your mind, and let's navigate this together. Your wellbeing matters.</p>
+                        <div class="quick-actions">
+                            <button class="quick-btn">
+                                <i class="fas fa-comment-medical"></i>
+                                I'm feeling stressed
+                            </button>
+                            <button class="quick-btn">
+                                <i class="fas fa-heart"></i>
+                                I need support
+                            </button>
+                            <button class="quick-btn">
+                                <i class="fas fa-lightbulb"></i>
+                                Coping strategies
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <form id="chatForm">
+                        <div class="input-wrapper">
+                            <button type="button" id="voiceBtn" class="btn-voice" title="Voice Input">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <input
+                                type="text"
+                                id="messageInput"
+                                placeholder="Type your message here... I'm listening"
+                                autocomplete="off"
+                                required
+                            />
+                            <button type="submit" class="btn-send" title="Send">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <div id="voiceStatus" class="voice-status hidden">
+                        <span class="pulse-dot"></span>
+                        <span>Listening...</span>
+                    </div>
+                    <div class="input-footer">
+                        <small>
+                            <i class="fas fa-shield-heart"></i>
+                            Your conversations are private and secure
+                        </small>
+                    </div>
+                </div>
+            </div>
+            </div>
+            
+            <!-- Dashboard Tab Content -->
+            <div class="tab-content" id="dashboardTab">
+                <div class="dashboard-container">
+                    <h2><i class="fas fa-chart-bar"></i> Chat Analysis Dashboard</h2>
+                    
+                    <div class="dashboard-grid">
+                        <!-- Overall Stats -->
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-comment-dots"></i> Session Overview</h3>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Messages:</span>
+                                <span class="stat-value" id="totalMessages">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Current Session:</span>
+                                <span class="stat-value" id="sessionDuration">0 min</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Avg Response Time:</span>
+                                <span class="stat-value" id="avgResponseTime">-</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Emotion Analysis -->
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-brain"></i> Emotion Analysis</h3>
+                            <div class="emotion-breakdown" id="emotionBreakdown">
+                                <div class="emotion-item">
+                                    <span class="emotion-label">Joy</span>
+                                    <div class="emotion-bar">
+                                        <div class="emotion-fill joy" style="width: 0%"></div>
+                                    </div>
+                                    <span class="emotion-percent">0%</span>
+                                </div>
+                                <div class="emotion-item">
+                                    <span class="emotion-label">Sadness</span>
+                                    <div class="emotion-bar">
+                                        <div class="emotion-fill sadness" style="width: 0%"></div>
+                                    </div>
+                                    <span class="emotion-percent">0%</span>
+                                </div>
+                                <div class="emotion-item">
+                                    <span class="emotion-label">Anger</span>
+                                    <div class="emotion-bar">
+                                        <div class="emotion-fill anger" style="width: 0%"></div>
+                                    </div>
+                                    <span class="emotion-percent">0%</span>
+                                </div>
+                                <div class="emotion-item">
+                                    <span class="emotion-label">Fear</span>
+                                    <div class="emotion-bar">
+                                        <div class="emotion-fill fear" style="width: 0%"></div>
+                                    </div>
+                                    <span class="emotion-percent">0%</span>
+                                </div>
+                                <div class="emotion-item">
+                                    <span class="emotion-label">Neutral</span>
+                                    <div class="emotion-bar">
+                                        <div class="emotion-fill neutral" style="width: 0%"></div>
+                                    </div>
+                                    <span class="emotion-percent">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Distress Tracking -->
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-heart-pulse"></i> Distress Tracking</h3>
+                            <div class="stat-item">
+                                <span class="stat-label">Current Level:</span>
+                                <span class="stat-value distress" id="currentDistress">Low</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Average:</span>
+                                <span class="stat-value" id="avgDistress">0.0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Peak:</span>
+                                <span class="stat-value" id="peakDistress">0.0</span>
+                            </div>
+                            <div class="distress-chart" id="distressChart">
+                                <!-- Simple visual representation -->
+                                <canvas id="distressCanvas" width="300" height="150"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Topics -->
+                        <div class="dashboard-card">
+                            <h3><i class="fas fa-tags"></i> Session Insights</h3>
+                            <div id="sessionInsights">
+                                <p class="placeholder-text">Start chatting to see insights...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Assessment Modal -->
+    <div id="assessmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-clipboard-check"></i>
+                    Emotional Assessment
+                </h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="assessmentForm">
+                <div class="form-group">
+                    <label for="overallDistress">
+                        <i class="fas fa-chart-line"></i>
+                        Overall Distress Level
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="overallDistress" min="0" max="10" value="5">
+                        <span class="slider-value" id="distressValue">5</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="anxietyLevel">
+                        <i class="fas fa-brain"></i>
+                        Anxiety Level
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="anxietyLevel" min="0" max="10" value="5">
+                        <span class="slider-value" id="anxietyValue">5</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="depressionLevel">
+                        <i class="fas fa-cloud-rain"></i>
+                        Depression Level
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="depressionLevel" min="0" max="10" value="5">
+                        <span class="slider-value" id="depressionValue">5</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="copingStrength">
+                        <i class="fas fa-shield-heart"></i>
+                        Coping Strength
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="copingStrength" min="0" max="10" value="5">
+                        <span class="slider-value" id="copingValue">5</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="assessmentNotes">
+                        <i class="fas fa-pencil-alt"></i>
+                        Additional Notes
+                    </label>
+                    <textarea id="assessmentNotes" rows="4" placeholder="Share any additional thoughts or concerns..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full">
+                    <i class="fas fa-save"></i>
+                    Save Assessment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resources Modal -->
+    <div id="resourcesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-book-medical"></i>
+                    Mental Health Resources
+                </h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div id="resourcesList" class="resources-list">
+                <div class="resource-item">
+                    <i class="fas fa-phone"></i>
+                    <div>
+                        <h4>Crisis Hotline</h4>
+                        <p>24/7 support: 988 (US)</p>
+                    </div>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-heart"></i>
+                    <div>
+                        <h4>Self-Care Guide</h4>
+                        <p>Evidence-based wellness strategies</p>
+                    </div>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h4>Community Support</h4>
+                        <p>Connect with others on similar journeys</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="loading-indicator">
+        <div class="spinner"></div>
+        <p>Processing your message...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+                </div>
+
+                <div class="form-group">
+                    <label for="anxietyLevel">Anxiety Level (0-10):</label>
+                    <input type="range" id="anxietyLevel" min="0" max="10" value="5">
+                    <span id="anxietyValue">5</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="depressionLevel">Depression Level (0-10):</label>
+                    <input type="range" id="depressionLevel" min="0" max="10" value="5">
+                    <span id="depressionValue">5</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="copingStrength">Coping Strength (0-10):</label>
+                    <input type="range" id="copingStrength" min="0" max="10" value="5">
+                    <span id="copingValue">5</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="assessmentNotes">Additional Notes:</label>
+                    <textarea id="assessmentNotes" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Assessment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resources Modal -->
+    <div id="resourcesModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Mental Health Resources</h2>
+            <div id="resourcesList" class="resources-list">
+                <div class="loading">Loading resources...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="loading-indicator">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
